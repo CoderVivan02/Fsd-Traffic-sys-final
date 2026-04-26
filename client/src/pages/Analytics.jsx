@@ -14,7 +14,7 @@ import {
   Cell,
   Legend,
 } from 'recharts';
-import { TrendingUp, AlertOctagon, IndianRupee, Users, MapPin } from 'lucide-react';
+import { TrendingUp, AlertOctagon, IndianRupee, Users } from 'lucide-react';
 import { motion } from 'framer-motion';
 import api from '../services/api';
 import { useTheme } from '../context/ThemeContext';
@@ -72,12 +72,6 @@ export default function Analytics() {
   const revenueBar = data.commonViolations.map((item) => ({
     name: item._id,
     Revenue: (FINE_MAP[item._id] || 0) * item.count,
-  }));
-
-  // Bar chart 3: top hotspots
-  const topHotspotsBar = (data.topHotspots || []).map((item) => ({
-    name: item._id || 'Unknown',
-    Violations: item.count,
   }));
 
   const statCards = [
@@ -241,41 +235,7 @@ export default function Analytics() {
         </motion.div>
       </div>
 
-      {/* Row 3: Top Hotspots */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.62 }}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900"
-      >
-        <h3 className="mb-6 flex items-center text-lg font-bold text-slate-900 dark:text-white">
-          <MapPin className="mr-2 h-5 w-5 text-red-500" />
-          Top 5 Violation Hotspots (Area-wise)
-        </h3>
-        <div className="h-72 w-full">
-          {topHotspotsBar.length > 0 ? (
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={topHotspotsBar} layout="vertical" margin={{ left: 40, right: 20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={chartTheme.grid} horizontal={false} />
-                <XAxis type="number" stroke={chartTheme.axis} tick={{ fill: chartTheme.axis }} axisLine={false} tickLine={false} allowDecimals={false} />
-                <YAxis dataKey="name" type="category" stroke={chartTheme.axis} tick={{ fill: chartTheme.axis, fontSize: 12 }} axisLine={false} tickLine={false} width={100} />
-                <Tooltip {...tooltipStyle} cursor={{ fill: isDarkMode ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }} />
-                <Bar dataKey="Violations" radius={[0, 6, 6, 0]} barSize={24}>
-                  {topHotspotsBar.map((entry, index) => (
-                    <Cell key={`hotspot-${entry.name}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          ) : (
-            <div className="flex h-full items-center justify-center text-slate-400 dark:text-gray-500">
-              No hotspot data available yet.
-            </div>
-          )}
-        </div>
-      </motion.div>
-
-      {/* Row 4: Repeat Offenders Table */}
+      {/* Row 3: Repeat Offenders Table */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

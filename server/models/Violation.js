@@ -9,19 +9,19 @@ const violationSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  vehicleType: {
-    type: String,
-    enum: ['Two Wheeler', 'Four Wheeler', 'Heavy Vehicle', 'Other'],
-    default: 'Other'
-  },
   violationType: {
     type: String,
     required: true
   },
+  wheelerType: {
+    type: String,
+    enum: ['2-Wheeler', '3-Wheeler', '4-Wheeler', 'Heavy Vehicle'],
+    default: '4-Wheeler',
+    required: true
+  },
   fineAmount: {
     type: Number,
-    required: true,
-    default: 0
+    required: true
   },
   location: {
     type: String,
@@ -32,15 +32,10 @@ const violationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Pending', 'Paid', 'Cancelled'],
+    enum: ['Pending', 'Paid'],
     default: 'Pending'
   },
   createdBy: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'User',
-    required: true
-  },
-  userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true

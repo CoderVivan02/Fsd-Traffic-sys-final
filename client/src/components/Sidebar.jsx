@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, AlertCircle, PlusCircle, CreditCard, BarChart3, LogOut } from 'lucide-react';
+import { LayoutDashboard, AlertCircle, PlusCircle, CreditCard, BarChart3, LogOut, MessageSquare } from 'lucide-react';
 
 export default function Sidebar({ user, onLogout }) {
   const location = useLocation();
@@ -13,23 +13,24 @@ export default function Sidebar({ user, onLogout }) {
       return [
         ...baseItems,
         { name: 'Violations', path: '/violations', icon: AlertCircle },
-        { name: 'Disputes', path: '/disputes', icon: AlertCircle },
         { name: 'Add Violation', path: '/add-violation', icon: PlusCircle },
         { name: 'Payments', path: '/payment', icon: CreditCard },
+        { name: 'Disputes', path: '/disputes', icon: MessageSquare },
         { name: 'Analytics', path: '/analytics', icon: BarChart3 },
       ];
     } else if (user?.role === 'Police') {
       return [
         ...baseItems,
         { name: 'Violations', path: '/violations', icon: AlertCircle },
-        { name: 'Disputes', path: '/disputes', icon: AlertCircle },
         { name: 'Add Violation', path: '/add-violation', icon: PlusCircle },
+        { name: 'Disputes', path: '/disputes', icon: MessageSquare },
       ];
     } else {
       return [
         ...baseItems,
         { name: 'My Violations', path: '/violations', icon: AlertCircle },
         { name: 'Payment', path: '/payment', icon: CreditCard },
+        { name: 'Disputes', path: '/disputes', icon: MessageSquare },
       ];
     }
   };
