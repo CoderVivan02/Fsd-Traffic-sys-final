@@ -9,13 +9,19 @@ const violationSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  vehicleType: {
+    type: String,
+    enum: ['Two Wheeler', 'Four Wheeler', 'Heavy Vehicle', 'Other'],
+    default: 'Other'
+  },
   violationType: {
     type: String,
     required: true
   },
   fineAmount: {
     type: Number,
-    required: true
+    required: true,
+    default: 0
   },
   location: {
     type: String,

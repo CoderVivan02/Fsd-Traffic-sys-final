@@ -19,6 +19,16 @@ const userSchema = new mongoose.Schema({
     type: String,
     enum: ['Admin', 'Police', 'User'],
     default: 'User'
+  },
+  driverScore: {
+    type: Number,
+    default: 100,
+    min: 0,
+    max: 100
+  },
+  lastRewardedAt: {
+    type: Date,
+    default: Date.now
   }
 }, { timestamps: true });
 

@@ -1,4 +1,5 @@
 const Violation = require('../models/Violation');
+const User = require('../models/User');
 
 // Helper to auto-calculate fine
 const calculateFine = (violationType) => {
@@ -6,7 +7,15 @@ const calculateFine = (violationType) => {
     'No Helmet': 500,
     'Signal Jump': 1000,
     'Overspeed': 1500,
-    'Parking': 700
+    'Parking': 700,
+    'Driving Without License': 5000,
+    'Drunk Driving': 10000,
+    'Wrong Way Driving': 2000,
+    'Triple Riding': 1000,
+    'Using Mobile Phone': 1500,
+    'Defective Number Plate': 500,
+    'No Seatbelt': 1000,
+    'Tinted Glasses': 500
   };
   return fines[violationType] || 0;
 };
@@ -57,7 +66,7 @@ const createViolation = async (req, res, next) => {
       throw new Error('Not authorized - user not found');
     }
 
-    const { vehicleNumber, ownerName, violationType, location, imageUrl } = req.body;
+    const { vehicleNumber, ownerName, vehicleType, violationType, location, imageUrl } = req.body;
 
     if (!vehicleNumber || !violationType || !location) {
       res.status(400);
@@ -65,16 +74,29 @@ const createViolation = async (req, res, next) => {
     }
 
     const fineAmount = calculateFine(violationType);
+    console.log("Fine:", fineAmount);
 
     const violation = await Violation.create({
       vehicleNumber,
       ownerName: ownerName || 'Unknown',   // fallback so validation never fails
+      vehicleType: vehicleType || 'Other',
       violationType,
       fineAmount,
       location,
       imageUrl: imageUrl || '',
       createdBy: req.user._id
     });
+
+    // Deduct driving score
+    if (ownerName) {
+      const userToPenalize = await User.findOne({ name: ownerName });
+      if (userToPenalize) {
+        // Define point deductions based on violation type
+        const deduction = 10;
+        userToPenalize.driverScore = Math.max(0, userToPenalize.driverScore - deduction);
+        await userToPenalize.save();
+      }
+    }
 
     res.status(201).json(violation);
   } catch (error) {
@@ -87,13 +109,14 @@ const createViolation = async (req, res, next) => {
 // @access  Private/Police or Admin
 const updateViolation = async (req, res, next) => {
   try {
-    const { vehicleNumber, ownerName, violationType, location, imageUrl, status } = req.body;
+    const { vehicleNumber, ownerName, vehicleType, violationType, location, imageUrl, status } = req.body;
 
     const violation = await Violation.findById(req.params.id);
 
     if (violation) {
       violation.vehicleNumber = vehicleNumber || violation.vehicleNumber;
       violation.ownerName = ownerName || violation.ownerName;
+      violation.vehicleType = vehicleType || violation.vehicleType;
       if (violationType) {
         violation.violationType = violationType;
         violation.fineAmount = calculateFine(violationType);

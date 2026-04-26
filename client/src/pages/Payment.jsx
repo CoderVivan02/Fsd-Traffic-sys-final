@@ -6,8 +6,8 @@ import {
   ShieldCheck, Lock
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import { jsPDF } from 'jspdf';
+import { autoTable } from 'jspdf-autotable';
 
 // Step 1: Select Violation
 // Step 2: Select Payment Method & Enter Details
@@ -139,7 +139,7 @@ export default function Payment() {
     doc.setFont('helvetica', 'bold');
     doc.text('Violation Details', 20, 72);
 
-    doc.autoTable({
+    const table1 = autoTable(doc, {
       startY: 76,
       theme: 'grid',
       headStyles: { fillColor: [37, 99, 235], textColor: 255 },
@@ -153,7 +153,7 @@ export default function Payment() {
       columnStyles: { 0: { fontStyle: 'bold', cellWidth: 60 } },
     });
 
-    const y1 = doc.lastAutoTable.finalY + 10;
+    const y1 = (table1?.finalY ?? doc.lastAutoTable?.finalY ?? 130) + 10;
 
     // Payment Details Table
     doc.setFont('helvetica', 'bold');
@@ -161,7 +161,7 @@ export default function Payment() {
     doc.setTextColor(50);
     doc.text('Payment Details', 20, y1);
 
-    doc.autoTable({
+    autoTable(doc, {
       startY: y1 + 4,
       theme: 'grid',
       headStyles: { fillColor: [16, 185, 129], textColor: 255 },
@@ -262,7 +262,13 @@ export default function Payment() {
                       </div>
                       <div className="text-right">
                         <span className="text-2xl font-bold text-slate-900 dark:text-white flex items-center justify-end">
-                          <IndianRupee className="w-5 h-5 text-gray-400 mr-0.5" />{v.fineAmount}
+                          {v.fineAmount ? (
+                            <>
+                              <IndianRupee className="w-5 h-5 text-gray-400 mr-0.5" />{v.fineAmount}
+                            </>
+                          ) : (
+                            <span className="text-sm text-orange-500 font-medium">Fine not assigned</span>
+                          )}
                         </span>
                         <span className="text-xs text-orange-500 font-medium">PENDING</span>
                       </div>
@@ -433,10 +439,11 @@ export default function Payment() {
 
                 <button
                   onClick={handlePayment}
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2"
+                  disabled={!selectedViolation.fineAmount}
+                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white py-3.5 rounded-xl font-bold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Lock className="w-4 h-4" />
-                  Pay ₹{selectedViolation.fineAmount} Securely
+                  {selectedViolation.fineAmount ? `Pay ₹${selectedViolation.fineAmount} Securely` : 'Cannot Pay - Fine not assigned'}
                 </button>
 
                 <p className="text-center text-xs text-slate-400 dark:text-gray-500 mt-3 flex items-center justify-center gap-1">
