@@ -8,6 +8,7 @@ import Violations from './pages/Violations';
 import AddViolation from './pages/AddViolation';
 import Payment from './pages/Payment';
 import Analytics from './pages/Analytics';
+import Disputes from './pages/Disputes';
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
               <Route path="add-violation" element={<AddViolation />} />
               <Route path="payment" element={<Payment />} />
               <Route path="analytics" element={<Analytics />} />
+              <Route path="disputes" element={<Disputes />} />
             </Route>
           </Routes>
         </Router>

@@ -27,7 +27,10 @@ const getUserProfile = async (req, res, next) => {
       if (!user.lastRewardedAt || user.lastRewardedAt < thirtyDaysAgo) {
         // Check for violations in the last 30 days
         const recentViolations = await Violation.find({
-          ownerName: user.name,
+          $or: [
+            { userId: user._id },
+            { vehicleNumber: user.vehicleNumber }
+          ],
           createdAt: { $gte: thirtyDaysAgo }
         });
 
@@ -49,4 +52,24 @@ const getUserProfile = async (req, res, next) => {
   }
 };
 
-module.exports = { getUsers, getUserProfile };
+// @desc    Get user by vehicle number (for auto-fill)
+// @route   GET /api/users/vehicle/:vehicleNumber
+// @access  Private/Police or Admin
+const getUserByVehicle = async (req, res, next) => {
+  try {
+    const user = await User.findOne({ 
+      vehicleNumber: { $regex: new RegExp(`^${req.params.vehicleNumber.trim()}$`, 'i') } 
+    }).select('name vehicleNumber vehicleType');
+    
+    if (user) {
+      res.json(user);
+    } else {
+      res.status(404);
+      throw new Error('User not registered with this vehicle number');
+    }
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { getUsers, getUserProfile, getUserByVehicle };

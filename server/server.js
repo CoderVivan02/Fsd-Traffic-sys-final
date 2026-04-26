@@ -10,6 +10,7 @@ const violationRoutes = require('./routes/violationRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const disputeRoutes = require('./routes/disputeRoutes');
 const { errorHandler } = require('./middleware/errorMiddleware');
 const path = require('path');
 
@@ -27,6 +28,7 @@ app.use('/api/violations', violationRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/disputes', disputeRoutes);
 
 // Make uploads folder static
 app.use('/uploads', express.static(path.join(__dirname, '/uploads')));

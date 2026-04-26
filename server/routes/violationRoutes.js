@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   getViolations,
   getViolationById,
+  getUserViolations,
   createViolation,
   updateViolation,
   deleteViolation
@@ -12,6 +13,8 @@ const { protect, adminOrPolice } = require('../middleware/authMiddleware');
 router.route('/')
   .get(protect, getViolations)
   .post(protect, adminOrPolice, createViolation);
+
+router.get('/user/:userId', protect, getUserViolations);
 
 router.route('/:id')
   .get(protect, getViolationById)

@@ -13,6 +13,7 @@ export default function Sidebar({ user, onLogout }) {
       return [
         ...baseItems,
         { name: 'Violations', path: '/violations', icon: AlertCircle },
+        { name: 'Disputes', path: '/disputes', icon: AlertCircle },
         { name: 'Add Violation', path: '/add-violation', icon: PlusCircle },
         { name: 'Payments', path: '/payment', icon: CreditCard },
         { name: 'Analytics', path: '/analytics', icon: BarChart3 },
@@ -21,6 +22,7 @@ export default function Sidebar({ user, onLogout }) {
       return [
         ...baseItems,
         { name: 'Violations', path: '/violations', icon: AlertCircle },
+        { name: 'Disputes', path: '/disputes', icon: AlertCircle },
         { name: 'Add Violation', path: '/add-violation', icon: PlusCircle },
       ];
     } else {

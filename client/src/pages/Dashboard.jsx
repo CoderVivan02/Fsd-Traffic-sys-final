@@ -1,6 +1,6 @@
 import { useOutletContext, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, CheckCircle, Clock, FileText, UploadCloud, IndianRupee, Image as ImageIcon } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, FileText, UploadCloud, IndianRupee, Image as ImageIcon, ShieldAlert } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 
@@ -10,7 +10,7 @@ const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export default function Dashboard() {
   const { user } = useOutletContext();
-  const [stats, setStats] = useState({ total: 0, paid: 0, pending: 0 });
+  const [stats, setStats] = useState({ total: 0, paid: 0, pending: 0, disputes: 0 });
   const [recentViolations, setRecentViolations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [driverScore, setDriverScore] = useState(null);
@@ -25,23 +25,41 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchDashboardData();
+
+    // Auto-refresh every 5 seconds for real-time feel
+    const interval = setInterval(() => {
+      fetchDashboardData();
+    }, 5000);
+
+    return () => clearInterval(interval);
   }, [user]);
 
   const fetchDashboardData = async () => {
     try {
-      const { data } = await api.get('/violations');
+      const endpoint = user?.role === 'User' ? `/violations/user/${user._id}` : '/violations';
+      const { data } = await api.get(endpoint);
+      console.log('Violations fetched:', data); // Debug check
+
+      // Fetch disputes to get count
+      const { data: disputesData } = await api.get('/disputes');
+      console.log('Disputes fetched:', disputesData); // Debug check
+      
       setStats({
         total: data.length,
         paid: data.filter(v => v.status === 'Paid').length,
-        pending: data.filter(v => v.status === 'Pending').length
+        pending: data.filter(v => v.status === 'Pending').length,
+        disputes: disputesData.length
       });
       // Get the latest 5 violations
       setRecentViolations(data.slice(0, 5));
 
-      // Fetch user profile to get driving score
-      const { data: profile } = await api.get('/users/profile');
-      if (profile && profile.driverScore !== undefined) {
-        setDriverScore(profile.driverScore);
+      try {
+        const { data: profile } = await api.get('/users/profile');
+        if (profile && profile.driverScore !== undefined) {
+          setDriverScore(profile.driverScore);
+        }
+      } catch (err) {
+        console.error('Failed to fetch profile', err);
       }
     } catch (error) {
       console.error('Failed to fetch dashboard data', error);
@@ -121,7 +139,7 @@ export default function Dashboard() {
     { title: 'Total Violations', value: stats.total, icon: FileText, color: 'text-blue-500', bg: 'bg-blue-500/10' },
     { title: 'Pending Fines', value: stats.pending, icon: Clock, color: 'text-orange-500', bg: 'bg-orange-500/10' },
     { title: 'Resolved Cases', value: stats.paid, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
-    { title: 'Critical Alerts', value: '0', icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-500/10' },
+    { title: 'Active Disputes', value: stats.disputes, icon: ShieldAlert, color: 'text-purple-500', bg: 'bg-purple-500/10' },
   ];
 
   return (

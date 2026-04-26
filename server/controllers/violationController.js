@@ -29,10 +29,17 @@ const getViolations = async (req, res, next) => {
     
     // Users can only see their own violations
     if (req.user.role === 'User') {
-      filter.ownerName = req.user.name; // In a real app, this should match by ID or a unique identifier
+      filter.$or = [
+        { userId: req.user._id },
+        { ownerName: req.user.name },
+        { vehicleNumber: req.user.vehicleNumber }
+      ];
     }
 
-    const violations = await Violation.find(filter).populate('createdBy', 'name email').sort('-createdAt');
+    const violations = await Violation.find(filter)
+      .populate('createdBy', 'name email')
+      .populate('userId', 'name email vehicleNumber')
+      .sort('-createdAt');
     res.json(violations);
   } catch (error) {
     next(error);
@@ -44,7 +51,9 @@ const getViolations = async (req, res, next) => {
 // @access  Private
 const getViolationById = async (req, res, next) => {
   try {
-    const violation = await Violation.findById(req.params.id).populate('createdBy', 'name email');
+    const violation = await Violation.findById(req.params.id)
+      .populate('createdBy', 'name email')
+      .populate('userId', 'name email vehicleNumber');
     if (violation) {
       res.json(violation);
     } else {
@@ -74,11 +83,22 @@ const createViolation = async (req, res, next) => {
     }
 
     const fineAmount = calculateFine(violationType);
-    console.log("Fine:", fineAmount);
+    console.log("Fine Calculated:", fineAmount);
+
+    // Strict user lookup
+    const user = await User.findOne({ 
+      vehicleNumber: { $regex: new RegExp(`^${vehicleNumber.trim()}$`, 'i') } 
+    });
+
+    if (!user) {
+      res.status(404);
+      throw new Error('User not registered with this vehicle number');
+    }
 
     const violation = await Violation.create({
-      vehicleNumber,
-      ownerName: ownerName || 'Unknown',   // fallback so validation never fails
+      userId: user._id,
+      vehicleNumber: vehicleNumber.trim(),
+      ownerName: user.name, // Use registered name
       vehicleType: vehicleType || 'Other',
       violationType,
       fineAmount,
@@ -87,16 +107,14 @@ const createViolation = async (req, res, next) => {
       createdBy: req.user._id
     });
 
+    // Debug Logs (Requested)
+    console.log("Linked User:", user._id);
+    console.log("Violation Saved:", violation);
+
     // Deduct driving score
-    if (ownerName) {
-      const userToPenalize = await User.findOne({ name: ownerName });
-      if (userToPenalize) {
-        // Define point deductions based on violation type
-        const deduction = 10;
-        userToPenalize.driverScore = Math.max(0, userToPenalize.driverScore - deduction);
-        await userToPenalize.save();
-      }
-    }
+    const deduction = 10;
+    user.driverScore = Math.max(0, user.driverScore - deduction);
+    await user.save();
 
     res.status(201).json(violation);
   } catch (error) {
@@ -155,9 +173,31 @@ const deleteViolation = async (req, res, next) => {
   }
 };
 
+// @desc    Get violations for a specific user (used by admin or by user themselves)
+// @route   GET /api/violations/user/:userId
+// @access  Private
+const getUserViolations = async (req, res, next) => {
+  try {
+    // Only allow if Admin, Police, or the User themselves
+    if (req.user.role !== 'Admin' && req.user.role !== 'Police' && req.user._id.toString() !== req.params.userId) {
+      res.status(403);
+      throw new Error('Not authorized to view these violations');
+    }
+
+    const violations = await Violation.find({ userId: req.params.userId })
+      .populate('createdBy', 'name email')
+      .populate('userId', 'name email vehicleNumber')
+      .sort('-createdAt');
+    res.json(violations);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getViolations,
   getViolationById,
+  getUserViolations,
   createViolation,
   updateViolation,
   deleteViolation

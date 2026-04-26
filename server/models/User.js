@@ -20,6 +20,11 @@ const userSchema = new mongoose.Schema({
     enum: ['Admin', 'Police', 'User'],
     default: 'User'
   },
+  vehicleNumber: {
+    type: String,
+    required: true,
+    unique: true
+  },
   driverScore: {
     type: Number,
     default: 100,

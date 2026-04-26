@@ -112,6 +112,22 @@ export default function AddViolation() {
     }
   };
 
+  const lookupUser = async (vehicleNumber) => {
+    if (!vehicleNumber || vehicleNumber.length < 4) return;
+    try {
+      const { data } = await api.get(`/users/vehicle/${vehicleNumber}`);
+      if (data) {
+        setFormData(prev => ({
+          ...prev,
+          ownerName: data.name,
+          vehicleType: data.vehicleType || prev.vehicleType
+        }));
+      }
+    } catch (err) {
+      console.log('User lookup failed:', err.response?.data?.message);
+    }
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
@@ -159,7 +175,13 @@ export default function AddViolation() {
                 placeholder="e.g. MH 01 AB 1234"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 uppercase text-slate-900 placeholder-slate-400 transition-colors focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
                 value={formData.vehicleNumber}
-                onChange={(event) => setFormData({ ...formData, vehicleNumber: event.target.value })}
+                onChange={(event) => {
+                  const val = event.target.value;
+                  setFormData({ ...formData, vehicleNumber: val });
+                  if (val.length >= 6) { // Minimum length for a vehicle number to trigger lookup
+                    lookupUser(val);
+                  }
+                }}
               />
             </div>
 

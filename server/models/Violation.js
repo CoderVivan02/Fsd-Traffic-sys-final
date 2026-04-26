@@ -32,10 +32,15 @@ const violationSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['Pending', 'Paid'],
+    enum: ['Pending', 'Paid', 'Cancelled'],
     default: 'Pending'
   },
   createdBy: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true
+  },
+  userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true
