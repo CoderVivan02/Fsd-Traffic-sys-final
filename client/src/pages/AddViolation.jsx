@@ -15,8 +15,8 @@ export default function AddViolation() {
   const [formData, setFormData] = useState({
     vehicleNumber: '',
     ownerName: '',
-    vehicleType: 'Two Wheeler',
     violationType: 'No Helmet',
+    wheelerType: '4-Wheeler',
     location: '',
     imageUrl: '',
   });
@@ -32,14 +32,6 @@ export default function AddViolation() {
     { type: 'Signal Jump', fine: 1000 },
     { type: 'Overspeed', fine: 1500 },
     { type: 'Parking', fine: 700 },
-    { type: 'Driving Without License', fine: 5000 },
-    { type: 'Drunk Driving', fine: 10000 },
-    { type: 'Wrong Way Driving', fine: 2000 },
-    { type: 'Triple Riding', fine: 1000 },
-    { type: 'Using Mobile Phone', fine: 1500 },
-    { type: 'Defective Number Plate', fine: 500 },
-    { type: 'No Seatbelt', fine: 1000 },
-    { type: 'Tinted Glasses', fine: 500 },
   ];
 
   const currentFine = violationTypes.find((violation) => violation.type === formData.violationType)?.fine || 0;
@@ -112,22 +104,6 @@ export default function AddViolation() {
     }
   };
 
-  const lookupUser = async (vehicleNumber) => {
-    if (!vehicleNumber || vehicleNumber.length < 4) return;
-    try {
-      const { data } = await api.get(`/users/vehicle/${vehicleNumber}`);
-      if (data) {
-        setFormData(prev => ({
-          ...prev,
-          ownerName: data.name,
-          vehicleType: data.vehicleType || prev.vehicleType
-        }));
-      }
-    } catch (err) {
-      console.log('User lookup failed:', err.response?.data?.message);
-    }
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     setLoading(true);
@@ -175,13 +151,7 @@ export default function AddViolation() {
                 placeholder="e.g. MH 01 AB 1234"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 uppercase text-slate-900 placeholder-slate-400 transition-colors focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500"
                 value={formData.vehicleNumber}
-                onChange={(event) => {
-                  const val = event.target.value;
-                  setFormData({ ...formData, vehicleNumber: val });
-                  if (val.length >= 6) { // Minimum length for a vehicle number to trigger lookup
-                    lookupUser(val);
-                  }
-                }}
+                onChange={(event) => setFormData({ ...formData, vehicleNumber: event.target.value })}
               />
             </div>
 
@@ -202,23 +172,6 @@ export default function AddViolation() {
 
             <div className="space-y-2">
               <label className="flex items-center text-sm font-medium text-slate-700 dark:text-gray-300">
-                <CarFront className="mr-2 h-4 w-4 text-blue-500" />
-                Vehicle Type
-              </label>
-              <select
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition-colors focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                value={formData.vehicleType}
-                onChange={(event) => setFormData({ ...formData, vehicleType: event.target.value })}
-              >
-                <option value="Two Wheeler">Two Wheeler</option>
-                <option value="Four Wheeler">Four Wheeler</option>
-                <option value="Heavy Vehicle">Heavy Vehicle</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
-
-            <div className="space-y-2">
-              <label className="flex items-center text-sm font-medium text-slate-700 dark:text-gray-300">
                 <AlertTriangle className="mr-2 h-4 w-4 text-blue-500" />
                 Violation Type
               </label>
@@ -232,6 +185,23 @@ export default function AddViolation() {
                     {violation.type}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="flex items-center text-sm font-medium text-slate-700 dark:text-gray-300">
+                <CarFront className="mr-2 h-4 w-4 text-blue-500" />
+                Type of Wheeler
+              </label>
+              <select
+                className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 transition-colors focus:border-blue-500 focus:outline-none dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                value={formData.wheelerType}
+                onChange={(event) => setFormData({ ...formData, wheelerType: event.target.value })}
+              >
+                <option value="2-Wheeler">2-Wheeler</option>
+                <option value="3-Wheeler">3-Wheeler</option>
+                <option value="4-Wheeler">4-Wheeler</option>
+                <option value="Heavy Vehicle">Heavy Vehicle</option>
               </select>
             </div>
 

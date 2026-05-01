@@ -1,15 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const {
-  createDispute,
-  getDisputes,
-  updateDisputeStatus
-} = require('../controllers/disputeController');
+const { raiseDispute, getDisputes, updateDisputeStatus } = require('../controllers/disputeController');
 const { protect, adminOrPolice } = require('../middleware/authMiddleware');
 
 router.route('/')
-  .get(protect, getDisputes)
-  .post(protect, createDispute);
+  .post(protect, raiseDispute)
+  .get(protect, getDisputes);
 
 router.route('/:id')
   .put(protect, adminOrPolice, updateDisputeStatus);

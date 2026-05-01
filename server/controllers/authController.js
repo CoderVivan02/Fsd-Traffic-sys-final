@@ -12,7 +12,7 @@ const generateToken = (id) => {
 // @access  Public
 const registerUser = async (req, res, next) => {
   try {
-    const { name, email, password, role, vehicleNumber } = req.body;
+    const { name, email, password, role } = req.body;
 
     const userExists = await User.findOne({ email });
 
@@ -25,8 +25,7 @@ const registerUser = async (req, res, next) => {
       name,
       email,
       password,
-      role: role || 'User', // Default to 'User'
-      vehicleNumber: vehicleNumber || null
+      role: role || 'User' // Default to 'User'
     });
 
     if (user) {
@@ -35,8 +34,6 @@ const registerUser = async (req, res, next) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        vehicleNumber: user.vehicleNumber,
-        driverScore: user.driverScore,
         token: generateToken(user._id),
       });
     } else {
@@ -63,8 +60,6 @@ const loginUser = async (req, res, next) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        vehicleNumber: user.vehicleNumber,
-        driverScore: user.driverScore,
         token: generateToken(user._id),
       });
     } else {

@@ -9,7 +9,6 @@ export default function Signup() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [vehicleNumber, setVehicleNumber] = useState('');
   const [role, setRole] = useState('User');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -20,7 +19,7 @@ export default function Signup() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await api.post('/auth/register', { name, email, password, role, vehicleNumber });
+      const { data } = await api.post('/auth/register', { name, email, password, role });
       localStorage.setItem('userInfo', JSON.stringify(data));
       navigate('/');
     } catch (err) {
@@ -89,18 +88,6 @@ export default function Signup() {
               placeholder="Create a password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700 dark:text-gray-300">Vehicle Number</label>
-            <input
-              type="text"
-              required
-              className="w-full rounded-xl border border-slate-200 bg-white/70 px-4 py-3 text-slate-900 placeholder-slate-400 transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-purple-500 dark:border-white/10 dark:bg-white/5 dark:text-white dark:placeholder-gray-400"
-              placeholder="e.g. KA-01-AB-1234"
-              value={vehicleNumber}
-              onChange={(e) => setVehicleNumber(e.target.value)}
             />
           </div>
 

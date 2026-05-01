@@ -32,6 +32,21 @@ const processPayment = async (req, res, next) => {
     violation.status = 'Paid';
     await violation.save();
 
+    // Reward / Penalty System: Increase score on successful payment
+    const User = require('../models/User');
+    const user = await User.findOne({ name: violation.ownerName });
+    if (user) {
+      user.driverScore += 5; // Reward with 5 points
+      if (user.driverScore > 100) user.driverScore = 100;
+      
+      // Remove flag if score improves above 50
+      if (user.driverScore > 50 && user.isFlagged) {
+        user.isFlagged = false;
+      }
+      
+      await user.save();
+    }
+
     res.status(201).json({ message: 'Payment successful', payment });
   } catch (error) {
     next(error);

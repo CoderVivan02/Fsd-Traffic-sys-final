@@ -44,13 +44,6 @@ const getAnalytics = async (req, res, next) => {
       { $sort: { count: -1 } }
     ]);
 
-    // Top hotspots
-    const topHotspots = await Violation.aggregate([
-      { $group: { _id: '$location', count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 5 }
-    ]);
-
     res.json({
       summary: {
         totalViolations,
@@ -60,8 +53,7 @@ const getAnalytics = async (req, res, next) => {
       },
       commonViolations,
       dailyTrends,
-      repeatOffenders,
-      topHotspots
+      repeatOffenders
     });
   } catch (error) {
     next(error);

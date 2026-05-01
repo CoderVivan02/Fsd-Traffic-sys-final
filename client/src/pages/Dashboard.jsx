@@ -1,6 +1,6 @@
 import { useOutletContext, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, CheckCircle, Clock, FileText, UploadCloud, IndianRupee, Image as ImageIcon, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Clock, FileText, UploadCloud, IndianRupee, Image as ImageIcon } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 
@@ -10,10 +10,10 @@ const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
 
 export default function Dashboard() {
   const { user } = useOutletContext();
-  const [stats, setStats] = useState({ total: 0, paid: 0, pending: 0, disputes: 0 });
+  const [stats, setStats] = useState({ total: 0, paid: 0, pending: 0 });
+  const [userProfile, setUserProfile] = useState(null);
   const [recentViolations, setRecentViolations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [driverScore, setDriverScore] = useState(null);
   
   // Upload State
   const [file, setFile] = useState(null);
@@ -25,42 +25,22 @@ export default function Dashboard() {
 
   useEffect(() => {
     fetchDashboardData();
-
-    // Auto-refresh every 5 seconds for real-time feel
-    const interval = setInterval(() => {
-      fetchDashboardData();
-    }, 5000);
-
-    return () => clearInterval(interval);
   }, [user]);
 
   const fetchDashboardData = async () => {
     try {
-      const endpoint = user?.role === 'User' ? `/violations/user/${user._id}` : '/violations';
-      const { data } = await api.get(endpoint);
-      console.log('Violations fetched:', data); // Debug check
-
-      // Fetch disputes to get count
-      const { data: disputesData } = await api.get('/disputes');
-      console.log('Disputes fetched:', disputesData); // Debug check
-      
+      const [violationsRes, profileRes] = await Promise.all([
+        api.get('/violations'),
+        api.get('/users/profile')
+      ]);
+      const data = violationsRes.data;
       setStats({
         total: data.length,
         paid: data.filter(v => v.status === 'Paid').length,
-        pending: data.filter(v => v.status === 'Pending').length,
-        disputes: disputesData.length
+        pending: data.filter(v => v.status === 'Pending').length
       });
-      // Get the latest 5 violations
       setRecentViolations(data.slice(0, 5));
-
-      try {
-        const { data: profile } = await api.get('/users/profile');
-        if (profile && profile.driverScore !== undefined) {
-          setDriverScore(profile.driverScore);
-        }
-      } catch (err) {
-        console.error('Failed to fetch profile', err);
-      }
+      setUserProfile(profileRes.data);
     } catch (error) {
       console.error('Failed to fetch dashboard data', error);
     } finally {
@@ -139,94 +119,38 @@ export default function Dashboard() {
     { title: 'Total Violations', value: stats.total, icon: FileText, color: 'text-blue-500', bg: 'bg-blue-500/10' },
     { title: 'Pending Fines', value: stats.pending, icon: Clock, color: 'text-orange-500', bg: 'bg-orange-500/10' },
     { title: 'Resolved Cases', value: stats.paid, icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-500/10' },
-    { title: 'Active Disputes', value: stats.disputes, icon: ShieldAlert, color: 'text-purple-500', bg: 'bg-purple-500/10' },
+    { title: 'Critical Alerts', value: '0', icon: AlertTriangle, color: 'text-red-500', bg: 'bg-red-500/10' },
   ];
 
   return (
     <div className="space-y-6 pb-10">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Welcome back, {user?.name}</h1>
-        <p className="mt-1 text-slate-500 dark:text-gray-400">Here is your traffic system overview.</p>
-      </div>
-
-      {/* Digital Driving Profile Alert */}
-      {driverScore !== null && (
-        <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className={`rounded-2xl p-6 border shadow-sm flex flex-col gap-4 ${
-            driverScore >= 80 
-              ? 'bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border-emerald-500/20 dark:from-emerald-900/30 dark:to-teal-900/30'
-              : driverScore >= 50 
-              ? 'bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border-yellow-500/20 dark:from-yellow-900/30 dark:to-orange-900/30'
-              : 'bg-gradient-to-r from-red-500/10 to-rose-500/10 border-red-500/20 dark:from-red-900/30 dark:to-rose-900/30'
-          }`}
-        >
-          <div className="flex items-center justify-between flex-wrap gap-4">
-            <div className="flex items-center gap-4">
-              <div className={`p-4 rounded-xl ${
-                driverScore >= 80 ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                : driverScore >= 50 ? 'bg-yellow-500/20 text-yellow-600 dark:text-yellow-400'
-                : 'bg-red-500/20 text-red-600 dark:text-red-400'
-              }`}>
-                {driverScore >= 80 ? <CheckCircle className="w-8 h-8" /> : driverScore >= 50 ? <AlertTriangle className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
-              </div>
-              <div>
-                <h2 className={`text-xl font-bold ${
-                  driverScore >= 80 ? 'text-emerald-700 dark:text-emerald-400'
-                  : driverScore >= 50 ? 'text-yellow-700 dark:text-yellow-400'
-                  : 'text-red-700 dark:text-red-400'
-                }`}>
-                  Driver Score: {driverScore} / 100
-                </h2>
-                <p className={`mt-1 font-medium ${
-                  driverScore >= 80 ? 'text-emerald-600/80 dark:text-emerald-400/80'
-                  : driverScore >= 50 ? 'text-yellow-600/80 dark:text-yellow-400/80'
-                  : 'text-red-600/80 dark:text-red-400/80'
-                }`}>
-                  {driverScore >= 80 ? 'Status: Safe Driver 🟢' 
-                   : driverScore >= 50 ? 'Status: Moderate 🟡' 
-                   : 'Status: High Risk 🔴'}
-                </p>
-                <p className={`text-xs mt-1 ${
-                  driverScore >= 80 ? 'text-emerald-600/70 dark:text-emerald-400/70'
-                  : driverScore >= 50 ? 'text-yellow-600/70 dark:text-yellow-400/70'
-                  : 'text-red-600/70 dark:text-red-400/70'
-                }`}>
-                  {driverScore >= 80 ? 'Maintain safe driving to keep your excellent score.'
-                   : driverScore >= 50 ? 'Your score decreased due to a recent violation. Maintain safe driving to improve your score.'
-                   : '⚠️ Critical Warning: Your score is very low. Further violations may lead to license suspension.'}
-                </p>
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Welcome back, {user?.name}</h1>
+          <p className="mt-1 text-slate-500 dark:text-gray-400">Here is your traffic system overview.</p>
+        </div>
+        
+        {/* Reward / Penalty Gamification Badge */}
+        {userProfile && (
+          <div className="flex items-center space-x-3 bg-white dark:bg-gray-900 p-3 rounded-2xl border border-slate-200 dark:border-gray-800 shadow-sm">
+            <div className="flex flex-col">
+              <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">Driver Score</span>
+              <div className="flex items-center space-x-2">
+                <span className={`text-2xl font-bold ${userProfile.driverScore <= 50 ? 'text-red-500' : 'text-green-500'}`}>
+                  {userProfile.driverScore}
+                </span>
+                <span className="text-sm text-slate-400">/ 100</span>
               </div>
             </div>
-            
-            {/* Badges and Progress */}
-            <div className="flex flex-col items-end gap-3">
-              {recentViolations.length === 0 || (new Date() - new Date(recentViolations[0]?.createdAt)) > 30 * 24 * 60 * 60 * 1000 ? (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-500/20 text-green-700 dark:text-green-400 border border-green-500/30">
-                  🌟 No Violations in 30 Days
-                </span>
-              ) : null}
-              {driverScore >= 80 && (
-                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-blue-500/20 text-blue-700 dark:text-blue-400 border border-blue-500/30">
-                  🛡️ Safe Driver Badge
-                </span>
-              )}
-              <div className="flex items-center gap-2 mt-1">
-                <div className="h-3 w-40 bg-slate-200 dark:bg-gray-800 rounded-full overflow-hidden shadow-inner">
-                  <div 
-                    className={`h-full rounded-full transition-all duration-1000 ${
-                      driverScore >= 80 ? 'bg-emerald-500' : driverScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'
-                    }`}
-                    style={{ width: `${driverScore}%` }}
-                  ></div>
-                </div>
-                <span className="text-sm font-bold text-slate-700 dark:text-gray-300">{driverScore}%</span>
+            {userProfile.isFlagged && (
+              <div className="bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400 px-3 py-1 rounded-lg text-xs font-bold flex items-center space-x-1">
+                <AlertTriangle className="w-3 h-3" />
+                <span>FLAGGED: 1.5x Fines</span>
               </div>
-            </div>
+            )}
           </div>
-        </motion.div>
-      )}
+        )}
+      </div>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -277,7 +201,6 @@ export default function Dashboard() {
                   <tr>
                     <th className="px-4 py-3 font-medium rounded-l-lg">Vehicle / Date</th>
                     <th className="px-4 py-3 font-medium">Type</th>
-                    <th className="px-4 py-3 font-medium">Fine</th>
                     <th className="px-4 py-3 font-medium">Status</th>
                     <th className="px-4 py-3 font-medium rounded-r-lg text-center">Proof</th>
                   </tr>
@@ -293,16 +216,6 @@ export default function Dashboard() {
                         <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
                           {violation.violationType}
                         </span>
-                      </td>
-                      <td className="px-4 py-4 font-medium text-slate-900 dark:text-white">
-                        {violation.fineAmount ? (
-                          <div className="flex items-center">
-                            <IndianRupee className="mr-1 h-3 w-3 text-slate-400 dark:text-gray-500" />
-                            {violation.fineAmount}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-orange-500">Fine not assigned</span>
-                        )}
                       </td>
                       <td className="px-4 py-4">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${

@@ -20,20 +20,13 @@ const userSchema = new mongoose.Schema({
     enum: ['Admin', 'Police', 'User'],
     default: 'User'
   },
-  vehicleNumber: {
-    type: String,
-    required: true,
-    unique: true
-  },
   driverScore: {
     type: Number,
-    default: 100,
-    min: 0,
-    max: 100
+    default: 100
   },
-  lastRewardedAt: {
-    type: Date,
-    default: Date.now
+  isFlagged: {
+    type: Boolean,
+    default: false
   }
 }, { timestamps: true });
 
